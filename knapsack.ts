@@ -1,7 +1,17 @@
 // SmartMeal DP — 0/1 Knapsack solved with Dynamic Programming.
 // Budget = knapsack capacity, price = weight, nutrition/value score = value.
 
-export const CATEGORIES = ["Breakfast", "Lunch", "Dinner", "Snack", "Beverage"] as const;
+export const CATEGORIES = [
+  "Breakfast",
+  "Lunch",
+  "Dinner",
+  "Snack",
+  "Beverage",
+  "Vegetable",
+  "Noodles",
+  "Snack/Meal",
+  "Sandwich",
+] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export type Meal = { id: string; name: string; price: number; value: number; category?: Category };
