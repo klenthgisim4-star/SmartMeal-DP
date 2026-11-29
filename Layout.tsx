@@ -10,7 +10,6 @@ const NAV = [
   { to: "/results", label: "Results" },
   { to: "/algorithm", label: "Algorithm" },
   { to: "/complexity", label: "Complexity" },
-  { to: "/challenge", label: "Challenge" },
 ];
 
 export default function Layout() {

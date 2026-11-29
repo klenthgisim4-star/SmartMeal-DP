@@ -6,7 +6,6 @@ import Visualization from "./screens/Visualization";
 import Results from "./screens/Results";
 import Algorithm from "./screens/Algorithm";
 import Complexity from "./screens/Complexity";
-import Challenge from "./screens/Challenge";
 
 export default function AppRoutes() {
   return (
@@ -18,7 +17,6 @@ export default function AppRoutes() {
         <Route path="/results" element={<Results />} />
         <Route path="/algorithm" element={<Algorithm />} />
         <Route path="/complexity" element={<Complexity />} />
-        <Route path="/challenge" element={<Challenge />} />
         <Route
           path="*"
           element={
