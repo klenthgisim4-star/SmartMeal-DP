@@ -36,7 +36,6 @@ export const EXAMPLE_MEALS: Omit<Meal, "id">[] = [
 ];
 
 export const DEFAULT_BUDGET = 150;
-export const MAX_MEALS = 12;
 export const MAX_BUDGET = 5000;
 
 let seq = 0;

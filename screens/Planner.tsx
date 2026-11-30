@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Pencil, Plus, Trash2, Check, X, Sparkles } from "lucide-react";
-import { MAX_BUDGET, MAX_MEALS, peso, useStore } from "../store";
+import { MAX_BUDGET, peso, useStore } from "../store";
 import { Button, EmptyState, Panel, PanelHeader, PageHeader } from "../ui";
 import { CATEGORIES, type Category, type Meal } from "../knapsack";
 
@@ -79,7 +79,6 @@ export default function Planner() {
   const [editErr, setEditErr] = useState<Errors>({});
 
   const totalPrice = meals.reduce((s, m) => s + m.price, 0);
-  const full = meals.length >= MAX_MEALS;
 
   function onBudget(v: string) {
     setBudgetText(v);
@@ -96,7 +95,7 @@ export default function Planner() {
     e.preventDefault();
     const errs = validate(draft);
     setErrors(errs);
-    if (Object.keys(errs).length || full) return;
+    if (Object.keys(errs).length) return;
     addMeal({ name: draft.name.trim(), price: Number(draft.price), value: Number(draft.value), category: draft.category || undefined });
     setDraft(EMPTY);
   }
@@ -155,10 +154,9 @@ export default function Planner() {
                 <label htmlFor="m-cat" className="block text-sm font-semibold mb-1.5">Category (optional)</label>
                 <CategorySelect id="m-cat" value={draft.category} onChange={(v) => setDraft({ ...draft, category: v })} />
               </div>
-              <Button type="submit" disabled={full} className="w-full">
+              <Button type="submit" className="w-full">
                 <Plus className="size-4" strokeWidth={2} /> Add food item
               </Button>
-              {full && <p className="text-sm text-muted">You can list up to {MAX_MEALS} food items. Delete one to add another.</p>}
             </form>
           </Panel>
         </div>
