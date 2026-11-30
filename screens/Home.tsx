@@ -15,8 +15,8 @@ export default function Home() {
       detail: `${meals.length} ${meals.length === 1 ? "meal" : "meals"} · ${peso(budget)} budget`,
     },
     { title: "DP Algorithm", to: "/algorithm", detail: "Skip or take each meal" },
-    { title: "DP Table", to: "/visualization", detail: `${rows} × ${cols} cells` },
-    { title: "Step-by-Step", to: "/visualization", detail: `${solution.steps.length} calculations` },
+    { title: "DP Table", to: "/visualization", detail: solution.visualizationLimited ? `${Math.min(meals.length, 20) + 1} × ${cols} preview` : `${rows} × ${cols} cells` },
+    { title: "Step-by-Step", to: "/visualization", detail: solution.visualizationLimited ? "Compact preview for large input" : `${solution.steps.length} calculations` },
     {
       title: "Optimal Solution", to: "/results",
       detail: meals.length ? `${solution.selected.length} meals · value ${solution.totalValue}` : "Add meals first",

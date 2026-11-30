@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Pencil, Plus, Trash2, Check, X, Sparkles } from "lucide-react";
-import { MAX_BUDGET, peso, useStore } from "../store";
+import { Pencil, Plus, Trash2, Check, X, Sparkles, Search, RotateCcw } from "lucide-react";
+import { DEFAULT_BUDGET, MAX_BUDGET, peso, useStore } from "../store";
 import { Button, EmptyState, Panel, PanelHeader, PageHeader } from "../ui";
 import { CATEGORIES, type Category, type Meal } from "../knapsack";
 
@@ -77,6 +77,8 @@ export default function Planner() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [edit, setEdit] = useState<Draft>(EMPTY);
   const [editErr, setEditErr] = useState<Errors>({});
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<Category | "">("");
 
   const totalPrice = meals.reduce((s, m) => s + m.price, 0);
 
@@ -99,6 +101,22 @@ export default function Planner() {
     addMeal({ name: draft.name.trim(), price: Number(draft.price), value: Number(draft.value), category: draft.category || undefined });
     setDraft(EMPTY);
   }
+
+  function resetPlanner() {
+    setBudgetText(String(DEFAULT_BUDGET));
+    setBudget(DEFAULT_BUDGET);
+    clearMeals();
+    setDraft(EMPTY);
+    setErrors({});
+    setSearch("");
+    setCategoryFilter("");
+  }
+
+  const filteredMeals = meals.filter((m) => {
+    const matchesSearch = m.name.toLowerCase().includes(search.trim().toLowerCase());
+    const matchesCategory = !categoryFilter || m.category === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
 
   function startEdit(m: Meal) {
     setEditingId(m.id);
@@ -134,11 +152,11 @@ export default function Planner() {
               value={budgetText} onChange={onBudget} error={budgetErr}
             />
             {!budgetErr && meals.length > 0 && (
-              <p className="mt-3 text-sm text-muted">
+              <div className={`mt-3 rounded-lg px-3 py-3 text-sm ${totalPrice > budget ? "bg-danger-soft text-danger" : "bg-subtle text-muted"}`}>
                 {totalPrice > budget
-                  ? `All ${meals.length} meals cost ${peso(totalPrice)}, ${peso(totalPrice - budget)} over budget. DP picks the best subset.`
-                  : `All ${meals.length} meals fit (${peso(totalPrice)}). Raise the challenge by lowering the budget.`}
-              </p>
+                  ? <> <b>Budget warning:</b> all {meals.length} meals cost {peso(totalPrice)}, which is {peso(totalPrice - budget)} over budget. SmartMeal will choose the highest-value affordable subset. </>
+                  : <>All {meals.length} meals fit within {peso(budget)} ({peso(totalPrice)} total). Lower the budget to make the optimization challenge more interesting.</>}
+              </div>
             )}
           </Panel>
 
@@ -165,9 +183,12 @@ export default function Planner() {
           <PanelHeader
             title={<>Food items <span className="text-muted font-semibold">{meals.length}</span></>}
             aside={
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1 justify-end">
                 <Button variant="ghost" onClick={loadExample}>Load example meals</Button>
                 {meals.length > 0 && <Button variant="danger" onClick={clearMeals}>Clear all</Button>}
+                <Button variant="ghost" onClick={resetPlanner} title="Clear meals and reset the budget">
+                  <RotateCcw className="size-4" /> Start over
+                </Button>
               </div>
             }
           />
@@ -178,7 +199,32 @@ export default function Planner() {
               action={<Button variant="primary" onClick={loadExample}>Load example meals</Button>}
             />
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              <div className="px-5 pb-4 flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted" />
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search food items..."
+                    aria-label="Search food items"
+                    className="h-10 w-full rounded-md border border-border-strong bg-surface pl-9 pr-3 text-sm focus:outline-2 focus:outline-primary"
+                  />
+                </div>
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value as Category | "")}
+                  aria-label="Filter by category"
+                  className="h-10 rounded-md border border-border-strong bg-surface px-3 text-sm"
+                >
+                  <option value="">All categories</option>
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div className="px-5 pb-3 text-xs text-muted">
+                Showing {filteredMeals.length} of {meals.length} food items. Add as many items as you need.
+              </div>
+              <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-y border-border bg-subtle text-muted">
@@ -191,7 +237,7 @@ export default function Planner() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {meals.map((m, idx) =>
+                  {filteredMeals.map((m, idx) =>
                     editingId === m.id ? (
                       <tr key={m.id} className="bg-primary-soft/40 align-top">
                         <td className="px-5 py-3 font-mono text-muted">{idx + 1}</td>
@@ -243,7 +289,11 @@ export default function Planner() {
                   )}
                 </tbody>
               </table>
-            </div>
+              </div>
+              {filteredMeals.length === 0 && (
+                <p className="px-5 pb-5 text-sm text-muted">No food items match your search or category filter.</p>
+              )}
+            </>
           )}
         </Panel>
       </div>

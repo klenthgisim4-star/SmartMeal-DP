@@ -142,6 +142,13 @@ export default function Visualization() {
           </div>
         </div>
 
+        {solution.visualizationLimited && (
+          <div className="mt-5 rounded-lg border border-border bg-subtle px-4 py-4">
+            <p className="font-semibold">Large input preview</p>
+            <p className="text-sm text-muted mt-1">The meal planner is unlimited, but drawing every cell for a very large DP table would make the browser slow. The optimizer uses the full 1D DP calculation; this visualization shows the first {Math.min(meals.length, 20)} meals and {cols.length} budget columns.</p>
+          </div>
+        )}
+
         <div className="mt-5 rounded-lg bg-subtle px-4 py-4 min-h-[112px]">{/* ds-ok: keeps height steady between steps */}
           {!current && !done && (
             <div>
@@ -198,10 +205,11 @@ export default function Visualization() {
           {done && (
             <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
               <div>
-                <p className="font-semibold">Table complete. Tracing back from dp[{meals.length}][{peso(cols[W - 1])}]</p>
+                <p className="font-semibold">{solution.visualizationLimited ? "Preview complete." : `Table complete. Tracing back from dp[${meals.length}][${peso(cols[W - 1])}]`}</p>
                 <p className="text-sm text-muted mt-1">
-                  Walking up the rows: where a value changed from the row above, that meal was taken and its price is subtracted.
-                  Chosen: {solution.selected.map((m) => m.name).join(", ") || "none"}.
+                  {solution.visualizationLimited
+                    ? "The full optimal plan was calculated with the memory-safe DP solver. Use Results to see the selected meals."
+                    : `Walking up the rows: where a value changed from the row above, that meal was taken and its price is subtracted. Chosen: ${solution.selected.map((m) => m.name).join(", ") || "none"}.`}
                 </p>
               </div>
               <LinkButton to="/results" variant="secondary">View meal plan</LinkButton>

@@ -50,12 +50,13 @@ export default function Complexity() {
           <p className="mt-1 text-4xl font-extrabold tracking-tight font-mono">O(B)</p>
           <p className="mt-3 text-muted leading-relaxed">
             Row i only reads row i − 1, so one array of B + 1 values is enough when we loop budgets from high to low.
-            The full 2D table, O(n × B), is kept only to draw the visualization and trace back the chosen meals.
+            The full 2D table is useful for teaching and visualization, but SmartMeal now uses a memory-safe 1D DP pass for the actual result. Large inputs get a compact visualization preview instead of allocating a huge table.
           </p>
           <p className="mt-4 pt-4 border-t border-border text-sm">
             Your input: 1D array of <b className="tabular-nums">{fmt(oneD.arraySize)}</b> values vs 2D table of{" "}
             <b className="tabular-nums">{fmt(cells2D)}</b>
           </p>
+          {solution.visualizationLimited && <p className="mt-2 text-xs text-muted">Visualization is using a compact preview because the full 2D table would be too large for a browser.</p>}
         </Panel>
       </div>
 
@@ -155,7 +156,7 @@ export default function Complexity() {
                   <tbody className="divide-y divide-border font-mono tabular-nums">
                     <tr>
                       <td className="py-2.5 font-sans">DP table (2D)</td>
-                      <td className="py-2.5 text-right">{fmt(solution.steps.length)} cells</td>
+                      <td className="py-2.5 text-right">{fmt(cells2D)} cells</td>
                       <td className="py-2.5 text-right font-semibold">{solution.totalValue}</td>
                     </tr>
                     <tr>
